@@ -1,0 +1,176 @@
+{
+  "info": {
+    "_postman_id": "857f2d5a-60af-42e5-bc00-49dabd43d38b",
+    "name": "AutoLoc - Ateliers 4 et 5",
+    "description": "Requêtes REST des ateliers 4 et 5. Sélectionner l'environnement Local avant l'exécution. Les variables de ressources sont mémorisées après les POST.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080/api" },
+    { "key": "contratId", "value": "9999" },
+    { "key": "paiementId", "value": "9999" },
+    { "key": "agenceId", "value": "9999" },
+    { "key": "employeId", "value": "9999" },
+    { "key": "vehiculeId", "value": "9999" },
+    { "key": "equipementId", "value": "9999" },
+    { "key": "clientId", "value": "9999" },
+    { "key": "reservationId", "value": "9999" },
+    { "key": "maintenanceId", "value": "9999" }
+  ],
+  "item": [
+    {
+      "name": "Contrats",
+      "item": [
+        {
+          "name": "Lister les contrats",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/contrats" },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Statut 200', () => pm.response.to.have.status(200));"], "type": "text/javascript" } }]
+        },
+        {
+          "name": "Créer un contrat avec ses paiements",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"dateSignature\": \"2026-11-02\",\n  \"montantTotal\": 480.00,\n  \"valide\": true,\n  \"reservation\": { \"idReservation\": 1 },\n  \"paiements\": [\n    { \"montant\": 150.00, \"datePaiement\": \"2026-11-02\", \"modePaiement\": \"CARTE\" },\n    { \"montant\": 330.00, \"datePaiement\": \"2026-11-06\", \"modePaiement\": \"VIREMENT\" }\n  ]\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/contrats"
+          },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Statut 201', () => pm.response.to.have.status(201));", "if (pm.response.code === 201) {", "  const contrat = pm.response.json();", "  pm.collectionVariables.set('contratId', contrat.idContrat);", "  if (contrat.paiements && contrat.paiements.length) pm.collectionVariables.set('paiementId', contrat.paiements[0].idPaiement);", "}"], "type": "text/javascript" } }]
+        },
+        {
+          "name": "Consulter le contrat créé",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/contrats/{{contratId}}" },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Statut 200', () => pm.response.to.have.status(200));"], "type": "text/javascript" } }]
+        },
+        {
+          "name": "Consulter un contrat inexistant (404)",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/contrats/999999" },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Statut 404', () => pm.response.to.have.status(404));"], "type": "text/javascript" } }]
+        },
+        {
+          "name": "Créer un contrat invalide (400)",
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"montantTotal\": -1\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/contrats" },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Statut 400', () => pm.response.to.have.status(400));"], "type": "text/javascript" } }]
+        },
+        {
+          "name": "Modifier le contrat créé",
+          "request": { "method": "PUT", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"dateSignature\": \"2026-11-02\",\n  \"montantTotal\": 520.00,\n  \"valide\": true,\n  \"reservation\": { \"idReservation\": 1 }\n}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/contrats/{{contratId}}" },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Statut 200', () => pm.response.to.have.status(200));"], "type": "text/javascript" } }]
+        },
+        {
+          "name": "Supprimer le contrat créé (et ses paiements)",
+          "request": { "method": "DELETE", "header": [], "url": "{{baseUrl}}/contrats/{{contratId}}" },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Statut 204', () => pm.response.to.have.status(204));"], "type": "text/javascript" } }]
+        },
+        {
+          "name": "Vérifier la suppression en cascade (404)",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/paiements/{{paiementId}}" },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Statut 404', () => pm.response.to.have.status(404));"], "type": "text/javascript" } }]
+        }
+      ]
+    },
+    {
+      "name": "Paiements (lecture seule)",
+      "item": [
+        {
+          "name": "Lister les paiements",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/paiements" },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Statut 200', () => pm.response.to.have.status(200));"], "type": "text/javascript" } }]
+        },
+        {
+          "name": "Consulter un paiement inexistant (404)",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/paiements/999999" },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Statut 404', () => pm.response.to.have.status(404));"], "type": "text/javascript" } }]
+        },
+        {
+          "name": "POST paiement refusé (405)",
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/paiements" },
+          "event": [{ "listen": "test", "script": { "exec": ["pm.test('Statut 405', () => pm.response.to.have.status(405));"], "type": "text/javascript" } }]
+        }
+      ]
+    },
+    {
+      "name": "Agences",
+      "item": [
+        { "name": "Lister", "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/agences" } },
+        { "name": "Lire 404", "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/agences/999999" }, "event": [{ "listen": "test", "script": { "exec": ["pm.test('Statut 404', () => pm.response.to.have.status(404));"], "type": "text/javascript" } }] },
+        { "name": "Créer agence (nom requis)", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"nom\":\"Agence Centre\",\"ville\":\"Tunis\"}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/agences" }, "event": [{ "listen": "test", "script": { "exec": ["pm.test('Statut 201', () => pm.response.to.have.status(201));", "if (pm.response.code === 201) pm.collectionVariables.set('agenceId', pm.response.json().idAgence);"], "type": "text/javascript" } }] },
+        { "name": "Lire agence créée", "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/agences/{{agenceId}}" } },
+        { "name": "Modifier agence", "request": { "method": "PUT", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"nom\":\"Agence Centre Modifiée\",\"ville\":\"Tunis\"}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/agences/{{agenceId}}" } },
+        { "name": "Supprimer agence", "request": { "method": "DELETE", "header": [], "url": "{{baseUrl}}/agences/{{agenceId}}" } },
+        { "name": "Nom manquant (400)", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"ville\":\"Tunis\"}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/agences" }, "event": [{ "listen": "test", "script": { "exec": ["pm.test('Statut 400', () => pm.response.to.have.status(400));"], "type": "text/javascript" } }] }
+      ]
+    },
+    {
+      "name": "Employés",
+      "item": [
+        { "name": "Lister", "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/employes" } },
+        { "name": "Lire 404", "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/employes/999999" }, "event": [{ "listen": "test", "script": { "exec": ["pm.test('Statut 404', () => pm.response.to.have.status(404));"], "type": "text/javascript" } }] },
+        { "name": "Créer employé (agence à adapter)", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"nom\":\"Ali\",\"prenom\":\"Ben Salem\",\"role\":\"AGENT\",\"agence\":{\"idAgence\":1}}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/employes" }, "event": [{ "listen": "test", "script": { "exec": ["pm.test('Statut 201', () => pm.response.to.have.status(201));", "if (pm.response.code === 201) pm.collectionVariables.set('employeId', pm.response.json().idEmploye);"], "type": "text/javascript" } }] },
+        { "name": "Lire employé créé", "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/employes/{{employeId}}" } },
+        { "name": "Modifier employé (agence à adapter)", "request": { "method": "PUT", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"nom\":\"Ali Modifié\",\"prenom\":\"Ben Salem\",\"role\":\"AGENT\",\"agence\":{\"idAgence\":1}}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/employes/{{employeId}}" } },
+        { "name": "Supprimer employé", "request": { "method": "DELETE", "header": [], "url": "{{baseUrl}}/employes/{{employeId}}" } },
+        { "name": "Nom manquant (400)", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"prenom\":\"Ben Salem\",\"agence\":{\"idAgence\":1}}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/employes" }, "event": [{ "listen": "test", "script": { "exec": ["pm.test('Statut 400', () => pm.response.to.have.status(400));"], "type": "text/javascript" } }] }
+      ]
+    },
+    {
+      "name": "Véhicules",
+      "item": [
+        { "name": "Lister", "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/vehicules" } },
+        { "name": "Lire 404", "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/vehicules/999999" }, "event": [{ "listen": "test", "script": { "exec": ["pm.test('Statut 404', () => pm.response.to.have.status(404));"], "type": "text/javascript" } }] },
+        { "name": "Créer véhicule (agence à adapter)", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"immatriculation\":\"TEST-001\",\"marque\":\"Test\",\"modele\":\"Test\",\"categorie\":\"CITADINE\",\"tarifJournalier\":80,\"statut\":\"DISPONIBLE\",\"agence\":{\"idAgence\":1}}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/vehicules" }, "event": [{ "listen": "test", "script": { "exec": ["pm.test('Statut 201', () => pm.response.to.have.status(201));", "if (pm.response.code === 201) pm.collectionVariables.set('vehiculeId', pm.response.json().idVehicule);"], "type": "text/javascript" } }] },
+        { "name": "Lire véhicule créé", "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/vehicules/{{vehiculeId}}" } },
+        { "name": "Modifier véhicule (agence à adapter)", "request": { "method": "PUT", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"immatriculation\":\"TEST-001\",\"marque\":\"Test\",\"modele\":\"Modifié\",\"categorie\":\"CITADINE\",\"tarifJournalier\":90,\"statut\":\"DISPONIBLE\",\"agence\":{\"idAgence\":1}}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/vehicules/{{vehiculeId}}" } },
+        { "name": "Supprimer véhicule", "request": { "method": "DELETE", "header": [], "url": "{{baseUrl}}/vehicules/{{vehiculeId}}" } },
+        { "name": "Créer tarif négatif (400)", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"immatriculation\":\"TEST-001\",\"marque\":\"Test\",\"modele\":\"Test\",\"categorie\":\"CITADINE\",\"tarifJournalier\":-1,\"statut\":\"DISPONIBLE\",\"agence\":{\"idAgence\":1}}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/vehicules" }, "event": [{ "listen": "test", "script": { "exec": ["pm.test('Statut 400', () => pm.response.to.have.status(400));"], "type": "text/javascript" } }] }
+      ]
+    },
+    {
+      "name": "Équipements",
+      "item": [
+        { "name": "Lister", "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/equipements" } },
+        { "name": "Lire 404", "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/equipements/999999" }, "event": [{ "listen": "test", "script": { "exec": ["pm.test('Statut 404', () => pm.response.to.have.status(404));"], "type": "text/javascript" } }] },
+        { "name": "Créer équipement", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"libelle\":\"GPS\"}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/equipements" }, "event": [{ "listen": "test", "script": { "exec": ["pm.test('Statut 201', () => pm.response.to.have.status(201));", "if (pm.response.code === 201) pm.collectionVariables.set('equipementId', pm.response.json().idEquipement);"], "type": "text/javascript" } }] },
+        { "name": "Lire équipement créé", "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/equipements/{{equipementId}}" } },
+        { "name": "Modifier équipement", "request": { "method": "PUT", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"libelle\":\"GPS premium\"}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/equipements/{{equipementId}}" } },
+        { "name": "Supprimer équipement", "request": { "method": "DELETE", "header": [], "url": "{{baseUrl}}/equipements/{{equipementId}}" } },
+        { "name": "Libellé manquant (400)", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/equipements" }, "event": [{ "listen": "test", "script": { "exec": ["pm.test('Statut 400', () => pm.response.to.have.status(400));"], "type": "text/javascript" } }] }
+      ]
+    },
+    {
+      "name": "Clients",
+      "item": [
+        { "name": "Lister", "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/clients" } },
+        { "name": "Lire 404", "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/clients/999999" }, "event": [{ "listen": "test", "script": { "exec": ["pm.test('Statut 404', () => pm.response.to.have.status(404));"], "type": "text/javascript" } }] },
+        { "name": "Créer client", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"nom\":\"Ben Salem\",\"email\":\"client@example.test\"}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/clients" }, "event": [{ "listen": "test", "script": { "exec": ["pm.test('Statut 201', () => pm.response.to.have.status(201));", "if (pm.response.code === 201) pm.collectionVariables.set('clientId', pm.response.json().idClient);"], "type": "text/javascript" } }] },
+        { "name": "Lire client créé", "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/clients/{{clientId}}" } },
+        { "name": "Modifier client", "request": { "method": "PUT", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"nom\":\"Ben Salem Modifié\",\"prenom\":\"Ali\",\"email\":\"client@example.test\"}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/clients/{{clientId}}" } },
+        { "name": "Supprimer client", "request": { "method": "DELETE", "header": [], "url": "{{baseUrl}}/clients/{{clientId}}" } },
+        { "name": "Nom manquant (400)", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"email\":\"client@example.test\"}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/clients" }, "event": [{ "listen": "test", "script": { "exec": ["pm.test('Statut 400', () => pm.response.to.have.status(400));"], "type": "text/javascript" } }] }
+      ]
+    },
+    {
+      "name": "Réservations",
+      "item": [
+        { "name": "Lister", "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/reservations" } },
+        { "name": "Lire 404", "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/reservations/999999" }, "event": [{ "listen": "test", "script": { "exec": ["pm.test('Statut 404', () => pm.response.to.have.status(404));"], "type": "text/javascript" } }] },
+        { "name": "Créer réservation (client et véhicule à adapter)", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"dateDebut\":\"2026-11-10\",\"dateFin\":\"2026-11-12\",\"statut\":\"EN_ATTENTE\",\"client\":{\"idClient\":1},\"vehicule\":{\"idVehicule\":1}}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/reservations" }, "event": [{ "listen": "test", "script": { "exec": ["pm.test('Statut 201', () => pm.response.to.have.status(201));", "if (pm.response.code === 201) pm.collectionVariables.set('reservationId', pm.response.json().idReservation);"], "type": "text/javascript" } }] },
+        { "name": "Lire réservation créée", "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/reservations/{{reservationId}}" } },
+        { "name": "Modifier réservation (liens à adapter)", "request": { "method": "PUT", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"dateDebut\":\"2026-11-10\",\"dateFin\":\"2026-11-13\",\"statut\":\"CONFIRMEE\",\"client\":{\"idClient\":1},\"vehicule\":{\"idVehicule\":1}}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/reservations/{{reservationId}}" } },
+        { "name": "Supprimer réservation", "request": { "method": "DELETE", "header": [], "url": "{{baseUrl}}/reservations/{{reservationId}}" } },
+        { "name": "Dates incohérentes (400)", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"dateDebut\":\"2026-11-10\",\"dateFin\":\"2026-11-01\",\"client\":{\"idClient\":1},\"vehicule\":{\"idVehicule\":1}}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/reservations" }, "event": [{ "listen": "test", "script": { "exec": ["pm.test('Statut 400', () => pm.response.to.have.status(400));"], "type": "text/javascript" } }] }
+      ]
+    },
+    {
+      "name": "Maintenances",
+      "item": [
+        { "name": "Lister", "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/maintenances" } },
+        { "name": "Lire 404", "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/maintenances/999999" }, "event": [{ "listen": "test", "script": { "exec": ["pm.test('Statut 404', () => pm.response.to.have.status(404));"], "type": "text/javascript" } }] },
+        { "name": "Créer maintenance (véhicule à adapter)", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"dateDebut\":\"2026-11-10\",\"dateFin\":\"2026-11-12\",\"description\":\"Contrôle\",\"vehicule\":{\"idVehicule\":1}}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/maintenances" }, "event": [{ "listen": "test", "script": { "exec": ["pm.test('Statut 201', () => pm.response.to.have.status(201));", "if (pm.response.code === 201) pm.collectionVariables.set('maintenanceId', pm.response.json().idMaintenance);"], "type": "text/javascript" } }] },
+        { "name": "Lire maintenance créée", "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/maintenances/{{maintenanceId}}" } },
+        { "name": "Modifier maintenance (véhicule à adapter)", "request": { "method": "PUT", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"dateDebut\":\"2026-11-10\",\"dateFin\":\"2026-11-13\",\"description\":\"Contrôle terminé\",\"vehicule\":{\"idVehicule\":1}}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/maintenances/{{maintenanceId}}" } },
+        { "name": "Supprimer maintenance", "request": { "method": "DELETE", "header": [], "url": "{{baseUrl}}/maintenances/{{maintenanceId}}" } },
+        { "name": "Dates incohérentes (400)", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"dateDebut\":\"2026-11-10\",\"dateFin\":\"2026-11-01\",\"description\":\"Contrôle\",\"vehicule\":{\"idVehicule\":1}}", "options": { "raw": { "language": "json" } } }, "url": "{{baseUrl}}/maintenances" }, "event": [{ "listen": "test", "script": { "exec": ["pm.test('Statut 400', () => pm.response.to.have.status(400));"], "type": "text/javascript" } }] }
+      ]
+    }
+  ]
+}

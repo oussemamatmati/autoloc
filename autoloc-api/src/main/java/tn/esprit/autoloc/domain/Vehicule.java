@@ -2,6 +2,7 @@ package tn.esprit.autoloc.domain;
 
 import jakarta.persistence.*;
 import lombok.*;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -47,6 +48,7 @@ public class Vehicule {
 
     // NEW: Vehicule 1 - * Maintenance
     @OneToMany(mappedBy = "vehicule", cascade = CascadeType.ALL, orphanRemoval = true)
+    @JsonIgnore
     private List<Maintenance> maintenances = new ArrayList<>();
 
     // NEW: Vehicule * - * Equipement (owning side, creates the join table)
@@ -59,6 +61,7 @@ public class Vehicule {
 
     // NEW: Vehicule 1 - * Reservation
     @OneToMany(mappedBy = "vehicule")
+    @JsonIgnore
     private List<Reservation> reservations = new ArrayList<>();
 
     // NEW

@@ -2,6 +2,7 @@ package tn.esprit.autoloc.domain;
 
 import jakarta.persistence.*;
 import lombok.*;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 
 import java.time.LocalDate;
 
@@ -34,5 +35,6 @@ public class Reservation {
 
     // NEW (inverse side of the 1-1)
     @OneToOne(mappedBy = "reservation", fetch = FetchType.LAZY)
+    @JsonIgnore
     private Contrat contrat;
 }

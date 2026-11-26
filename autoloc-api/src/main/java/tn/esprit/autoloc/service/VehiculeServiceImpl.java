@@ -4,10 +4,10 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tn.esprit.autoloc.domain.Vehicule;
+import tn.esprit.autoloc.exception.ResourceNotFoundException;
 import tn.esprit.autoloc.repository.IVehiculeRepository;
 
 import java.util.List;
-import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -17,46 +17,52 @@ public class VehiculeServiceImpl implements IVehiculeService {
     private final IVehiculeRepository vehiculeRepository;
 
     @Override
-    public Vehicule addVehicule(Vehicule vehicule) {
+    public Vehicule create(Vehicule vehicule) {
+        if (vehicule.getIdVehicule() != null) {
+            throw new IllegalArgumentException("Un nouveau véhicule ne doit pas avoir d'identifiant");
+        }
+        validate(vehicule);
         return vehiculeRepository.save(vehicule);
     }
 
     @Override
-    public Vehicule updateVehicule(Long id, Vehicule vehicule) {
-        Optional<Vehicule> existingVehicule = vehiculeRepository.findById(id);
-        if (existingVehicule.isEmpty()) {
-            throw new IllegalArgumentException("Véhicule introuvable avec l'id : " + id);
-        }
-
-        Vehicule vehiculeToUpdate = existingVehicule.get();
-        vehiculeToUpdate.setImmatriculation(vehicule.getImmatriculation());
-        vehiculeToUpdate.setMarque(vehicule.getMarque());
-        vehiculeToUpdate.setModele(vehicule.getModele());
-        vehiculeToUpdate.setCategorie(vehicule.getCategorie());
-        vehiculeToUpdate.setTarifJournalier(vehicule.getTarifJournalier());
-        vehiculeToUpdate.setStatut(vehicule.getStatut());
-        vehiculeToUpdate.setAgence(vehicule.getAgence());
-
-        return vehiculeRepository.save(vehiculeToUpdate);
+    @Transactional(readOnly = true)
+    public Vehicule findById(Long id) {
+        return vehiculeRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Véhicule", id));
     }
 
     @Override
-    public void deleteVehicule(Long id) {
+    @Transactional(readOnly = true)
+    public List<Vehicule> findAll() {
+        return vehiculeRepository.findAll();
+    }
+
+    @Override
+    public Vehicule update(Long id, Vehicule vehicule) {
+        validate(vehicule);
+        Vehicule existingVehicule = findById(id);
+        existingVehicule.setImmatriculation(vehicule.getImmatriculation());
+        existingVehicule.setMarque(vehicule.getMarque());
+        existingVehicule.setModele(vehicule.getModele());
+        existingVehicule.setCategorie(vehicule.getCategorie());
+        existingVehicule.setTarifJournalier(vehicule.getTarifJournalier());
+        existingVehicule.setStatut(vehicule.getStatut());
+        existingVehicule.setAgence(vehicule.getAgence());
+        return vehiculeRepository.save(existingVehicule);
+    }
+
+    @Override
+    public void deleteById(Long id) {
         if (!vehiculeRepository.existsById(id)) {
-            throw new IllegalArgumentException("Véhicule introuvable avec l'id : " + id);
+            throw new ResourceNotFoundException("Véhicule", id);
         }
         vehiculeRepository.deleteById(id);
     }
 
-    @Override
-    @Transactional(readOnly = true)
-    public Optional<Vehicule> getVehiculeById(Long id) {
-        return vehiculeRepository.findById(id);
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public List<Vehicule> getAllVehicules() {
-        return vehiculeRepository.findAll();
+    private void validate(Vehicule vehicule) {
+        if (vehicule.getTarifJournalier() != null && vehicule.getTarifJournalier().signum() < 0) {
+            throw new IllegalArgumentException("Le tarif journalier ne peut pas être négatif");
+        }
     }
 }

@@ -3,16 +3,15 @@ package tn.esprit.autoloc.service;
 import tn.esprit.autoloc.domain.Vehicule;
 
 import java.util.List;
-import java.util.Optional;
 
 public interface IVehiculeService {
-    Vehicule addVehicule(Vehicule vehicule);
+    Vehicule create(Vehicule vehicule);
 
-    Vehicule updateVehicule(Long id, Vehicule vehicule);
+    Vehicule findById(Long id);
 
-    void deleteVehicule(Long id);
+    List<Vehicule> findAll();
 
-    Optional<Vehicule> getVehiculeById(Long id);
+    Vehicule update(Long id, Vehicule vehicule);
 
-    List<Vehicule> getAllVehicules();
+    void deleteById(Long id);
 }

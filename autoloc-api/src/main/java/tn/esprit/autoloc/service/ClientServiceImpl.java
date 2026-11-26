@@ -4,10 +4,10 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tn.esprit.autoloc.domain.Client;
+import tn.esprit.autoloc.exception.ResourceNotFoundException;
 import tn.esprit.autoloc.repository.IClientRepository;
 
 import java.util.List;
-import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -17,45 +17,54 @@ public class ClientServiceImpl implements IClientService {
     private final IClientRepository clientRepository;
 
     @Override
-    public Client addClient(Client client) {
+    public Client create(Client client) {
+        if (client.getIdClient() != null) {
+            throw new IllegalArgumentException("Un nouveau client ne doit pas avoir d'identifiant");
+        }
+        validate(client);
         return clientRepository.save(client);
     }
 
     @Override
-    public Client updateClient(Long id, Client client) {
-        Optional<Client> existingClient = clientRepository.findById(id);
-        if (existingClient.isEmpty()) {
-            throw new IllegalArgumentException("Client introuvable avec l'id : " + id);
-        }
-
-        Client clientToUpdate = existingClient.get();
-        clientToUpdate.setNom(client.getNom());
-        clientToUpdate.setPrenom(client.getPrenom());
-        clientToUpdate.setEmail(client.getEmail());
-        clientToUpdate.setTelephone(client.getTelephone());
-        clientToUpdate.setNumPermis(client.getNumPermis());
-        clientToUpdate.setDateInscription(client.getDateInscription());
-
-        return clientRepository.save(clientToUpdate);
+    @Transactional(readOnly = true)
+    public Client findById(Long id) {
+        return clientRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Client", id));
     }
 
     @Override
-    public void deleteClient(Long id) {
+    @Transactional(readOnly = true)
+    public List<Client> findAll() {
+        return clientRepository.findAll();
+    }
+
+    @Override
+    public Client update(Long id, Client client) {
+        validate(client);
+        Client existingClient = findById(id);
+        existingClient.setNom(client.getNom());
+        existingClient.setPrenom(client.getPrenom());
+        existingClient.setEmail(client.getEmail());
+        existingClient.setTelephone(client.getTelephone());
+        existingClient.setNumPermis(client.getNumPermis());
+        existingClient.setDateInscription(client.getDateInscription());
+        return clientRepository.save(existingClient);
+    }
+
+    @Override
+    public void deleteById(Long id) {
         if (!clientRepository.existsById(id)) {
-            throw new IllegalArgumentException("Client introuvable avec l'id : " + id);
+            throw new ResourceNotFoundException("Client", id);
         }
         clientRepository.deleteById(id);
     }
 
-    @Override
-    @Transactional(readOnly = true)
-    public Optional<Client> getClientById(Long id) {
-        return clientRepository.findById(id);
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public List<Client> getAllClients() {
-        return clientRepository.findAll();
+    private void validate(Client client) {
+        if (client.getNom() == null || client.getNom().isBlank()) {
+            throw new IllegalArgumentException("Le nom du client est obligatoire");
+        }
+        if (client.getEmail() == null || client.getEmail().isBlank()) {
+            throw new IllegalArgumentException("L'e-mail du client est obligatoire");
+        }
     }
 }
